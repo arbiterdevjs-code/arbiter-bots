@@ -1,157 +1,135 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#08090d">
-  <meta name="description" content="Secure ARBITER BOTS administrator dashboard.">
-  <title>Admin Dashboard | ARBITER BOTS</title>
 
-  <link rel="stylesheet" href="../style.css">
+  <title>ARBITER BOTS | Admin Dashboard</title>
+  <meta name="description" content="Secure ARBITER BOTS administrator dashboard.">
+
+  <link rel="stylesheet" href="../Style.css">
   <link rel="stylesheet" href="admin.css">
 
-  <!-- Supabase client library -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
-<body class="admin-page">
+<body>
   <main class="admin-container">
 
     <header class="admin-header">
-      <a href="../index.html" class="admin-brand">ARBITER BOTS</a>
-      <span class="admin-label">ADMIN CONTROL PANEL</span>
+      <a href="../Index.html" class="brand">
+        ARBITER <span>BOTS</span>
+      </a>
+      <p>CONTROL CENTER</p>
     </header>
 
     <!-- LOGIN -->
-    <section id="login-section" class="admin-login">
-      <div class="admin-card">
-        <p class="admin-eyebrow">SECURE ACCESS</p>
-        <h1>Welcome back.</h1>
-        <p>Sign in with your authorized administrator account.</p>
+    <section id="login-section" class="admin-card">
+      <h1>Admin Login</h1>
+      <p>Sign in with your authorized administrator account.</p>
 
-        <form id="login-form">
-          <label for="email">Email address</label>
-          <input
-            id="email"
-            type="email"
-            placeholder="Admin email"
-            autocomplete="username"
-            required
-          >
+      <form id="login-form">
+        <label for="email">Email address</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="Admin email"
+          autocomplete="username"
+          required
+        >
 
-          <label for="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            placeholder="Password"
-            autocomplete="current-password"
-            required
-          >
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Password"
+          autocomplete="current-password"
+          required
+        >
 
-          <button type="submit" id="login-btn">Sign in</button>
-          <p id="login-message" role="status" aria-live="polite"></p>
-        </form>
-      </div>
+        <button type="submit" id="login-button" disabled>
+          Sign In
+        </button>
+
+        <p id="login-message" role="status"></p>
+      </form>
     </section>
 
     <!-- DASHBOARD -->
     <section id="dashboard-section" hidden>
 
-      <div class="admin-welcome">
+      <div class="dashboard-heading">
         <div>
-          <p class="admin-eyebrow">OVERVIEW</p>
           <h1>Dashboard</h1>
-          <p>Manage your ARBITER BOTS ecosystem.</p>
+          <p>ARBITER BOTS Administration</p>
         </div>
 
-        <button id="logout-btn" type="button">Sign out</button>
+        <button type="button" id="logout-button">
+          Logout
+        </button>
       </div>
 
-      <div id="admin-message" role="status" aria-live="polite"></div>
-
-      <!-- USERS -->
+      <!-- OVERVIEW -->
       <section class="admin-card">
-        <h2>Users</h2>
+        <h2>Overview</h2>
 
-        <div class="admin-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Username</th>
-                <th>Phone</th>
-                <th>Coins</th>
-                <th>Astrites</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Total Users</span>
+            <strong id="total-users">0</strong>
+          </div>
 
-            <tbody id="users-table">
-              <tr>
-                <td colspan="5">Loading users...</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="stat-card">
+            <span>Bot Sessions</span>
+            <strong id="total-sessions">0</strong>
+          </div>
+
+          <div class="stat-card">
+            <span>Transactions</span>
+            <strong id="total-transactions">0</strong>
+          </div>
         </div>
       </section>
 
-      <!-- BOT SESSIONS -->
+      <!-- USERS -->
+      <section class="admin-card">
+        <h2>User Management</h2>
+        <div id="users-list">
+          Loading users...
+        </div>
+      </section>
+
+      <!-- SESSIONS -->
       <section class="admin-card">
         <h2>Bot Sessions</h2>
-
-        <div class="admin-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Bot</th>
-                <th>User ID</th>
-                <th>Status</th>
-                <th>Created</th>
-              </tr>
-            </thead>
-
-            <tbody id="sessions-table">
-              <tr>
-                <td colspan="4">Loading sessions...</td>
-              </tr>
-            </tbody>
-          </table>
+        <div id="sessions-list">
+          Loading sessions...
         </div>
       </section>
 
       <!-- TRANSACTIONS -->
       <section class="admin-card">
         <h2>Recent Transactions</h2>
-
-        <div class="admin-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>User ID</th>
-                <th>Amount</th>
-                <th>Currency</th>
-                <th>Reason</th>
-                <th>Date</th>
-              </tr>
-            </thead>
-
-            <tbody id="transactions-table">
-              <tr>
-                <td colspan="5">Loading transactions...</td>
-              </tr>
-            </tbody>
-          </table>
+        <div id="transactions-list">
+          Loading transactions...
         </div>
       </section>
+
+      <p id="dashboard-message" role="status"></p>
 
     </section>
 
     <footer class="admin-footer">
-      ARBITER BOTS · Authorized access only
+      <p>ARBITER BOTS &copy; 2026</p>
+      <p>Secure Administration Panel</p>
     </footer>
 
   </main>
 
-  <!-- Admin dashboard logic -->
-  <script src="admin.js"></script>
+  <!-- IMPORTANT: uppercase A -->
+  <script src="./Admin.js"></script>
+
 </body>
 </html>
