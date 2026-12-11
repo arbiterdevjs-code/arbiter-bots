@@ -4,10 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#08090d">
+  <meta name="description" content="Secure ARBITER BOTS administrator dashboard.">
   <title>Admin Dashboard | ARBITER BOTS</title>
+
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="admin.css">
+
+  <!-- Supabase client library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+
 <body class="admin-page">
   <main class="admin-container">
 
@@ -16,6 +22,7 @@
       <span class="admin-label">ADMIN CONTROL PANEL</span>
     </header>
 
+    <!-- LOGIN -->
     <section id="login-section" class="admin-login">
       <div class="admin-card">
         <p class="admin-eyebrow">SECURE ACCESS</p>
@@ -24,31 +31,48 @@
 
         <form id="login-form">
           <label for="email">Email address</label>
-          <input id="email" type="email" placeholder="Admin email" required>
+          <input
+            id="email"
+            type="email"
+            placeholder="Admin email"
+            autocomplete="username"
+            required
+          >
 
           <label for="password">Password</label>
-          <input id="password" type="password" placeholder="Password" required>
+          <input
+            id="password"
+            type="password"
+            placeholder="Password"
+            autocomplete="current-password"
+            required
+          >
 
           <button type="submit" id="login-btn">Sign in</button>
-          <p id="login-message" role="status"></p>
+          <p id="login-message" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
 
+    <!-- DASHBOARD -->
     <section id="dashboard-section" hidden>
+
       <div class="admin-welcome">
         <div>
           <p class="admin-eyebrow">OVERVIEW</p>
           <h1>Dashboard</h1>
           <p>Manage your ARBITER BOTS ecosystem.</p>
         </div>
+
         <button id="logout-btn" type="button">Sign out</button>
       </div>
 
-      <div id="admin-message" role="status"></div>
+      <div id="admin-message" role="status" aria-live="polite"></div>
 
+      <!-- USERS -->
       <section class="admin-card">
         <h2>Users</h2>
+
         <div class="admin-table-wrap">
           <table>
             <thead>
@@ -60,15 +84,20 @@
                 <th>Actions</th>
               </tr>
             </thead>
+
             <tbody id="users-table">
-              <tr><td colspan="5">Loading users...</td></tr>
+              <tr>
+                <td colspan="5">Loading users...</td>
+              </tr>
             </tbody>
           </table>
         </div>
       </section>
 
+      <!-- BOT SESSIONS -->
       <section class="admin-card">
-        <h2>Bot sessions</h2>
+        <h2>Bot Sessions</h2>
+
         <div class="admin-table-wrap">
           <table>
             <thead>
@@ -79,15 +108,20 @@
                 <th>Created</th>
               </tr>
             </thead>
+
             <tbody id="sessions-table">
-              <tr><td colspan="4">Loading sessions...</td></tr>
+              <tr>
+                <td colspan="4">Loading sessions...</td>
+              </tr>
             </tbody>
           </table>
         </div>
       </section>
 
+      <!-- TRANSACTIONS -->
       <section class="admin-card">
-        <h2>Recent transactions</h2>
+        <h2>Recent Transactions</h2>
+
         <div class="admin-table-wrap">
           <table>
             <thead>
@@ -99,19 +133,25 @@
                 <th>Date</th>
               </tr>
             </thead>
+
             <tbody id="transactions-table">
-              <tr><td colspan="5">Loading transactions...</td></tr>
+              <tr>
+                <td colspan="5">Loading transactions...</td>
+              </tr>
             </tbody>
           </table>
         </div>
       </section>
+
     </section>
 
     <footer class="admin-footer">
       ARBITER BOTS · Authorized access only
     </footer>
+
   </main>
 
+  <!-- Admin dashboard logic -->
   <script src="admin.js"></script>
 </body>
 </html>
