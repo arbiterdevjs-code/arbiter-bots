@@ -1,125 +1,101 @@
 const SUPABASE_URL = "https://wvdlkublsfwpgziryvex.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ktOnMiDs7eoVS1zASvJ9jQ_ls_DJXrY";
 
-const loginSection = document.getElementById("login-section");
-const dashboardSection = document.getElementById("dashboard-section");
-const loginForm = document.getElementById("login-form");
-const loginMessage = document.getElementById("login-message");
-const adminMessage = document.getElementById("admin-message");
+const $ = id => document.getElementById(id);
 
-let supabaseClient;
-let currentUser;
+let db;
 
-function message(element, text) {
+function show(element, text) {
   element.textContent = text;
 }
 
 function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[c]);
 }
 
-async function initialize() {
+async function init() {
   if (!window.supabase?.createClient) {
-    message(loginMessage, "Unable to load Supabase. Check your connection.");
+    show($("login-message"), "Supabase library failed to load.");
     return;
   }
 
-  supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const { data, error } = await supabaseClient.auth.getSession();
+  const { data, error } = await db.auth.getSession();
 
   if (error) {
-    message(loginMessage, error.message);
+    show($("login-message"), error.message);
     return;
   }
 
-  if (data.session) {
-    await verifyAdmin(data.session.user);
-  }
+  if (data.session) await verifyAdmin(data.session.user);
 }
 
 async function verifyAdmin(user) {
-  const { data, error } = await supabaseClient
+  const { data, error } = await db
     .from("admin_users")
     .select("role")
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (error || !data || !["admin", "owner", "superadmin"].includes(data.role)) {
-    await supabaseClient.auth.signOut();
-    loginSection.hidden = false;
-    dashboardSection.hidden = true;
-    message(loginMessage, "Access denied. Administrator account required.");
+  if (error || !data ||
+      !["admin", "owner", "superadmin"].includes(data.role)) {
+    await db.auth.signOut();
+    $("login-section").hidden = false;
+    $("dashboard-section").hidden = true;
+    show($("login-message"), "Access denied. Admin account required.");
     return;
   }
 
-  currentUser = user;
-  loginSection.hidden = true;
-  dashboardSection.hidden = false;
-  message(adminMessage, `Signed in as ${user.email}`);
+  $("login-section").hidden = true;
+  $("dashboard-section").hidden = false;
+  show($("admin-message"), `Signed in as ${user.email}`);
   await loadDashboard();
 }
 
-loginForm.addEventListener("submit", async event => {
+$("login-form").addEventListener("submit", async event => {
   event.preventDefault();
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  const button = document.getElementById("login-btn");
+  const button = $("login-btn");
   button.disabled = true;
   button.textContent = "Signing in...";
-  message(loginMessage, "");
+  show($("login-message"), "");
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
+  const { data, error } = await db.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value
   });
 
   button.disabled = false;
   button.textContent = "Sign in";
 
   if (error) {
-    message(loginMessage, error.message);
+    show($("login-message"), error.message);
     return;
   }
 
   await verifyAdmin(data.user);
 });
 
-document.getElementById("logout-btn").addEventListener("click", async () => {
-  await supabaseClient.auth.signOut();
-  currentUser = null;
-  dashboardSection.hidden = true;
-  loginSection.hidden = false;
-  loginForm.reset();
-  message(loginMessage, "Signed out.");
+$("logout-btn").addEventListener("click", async () => {
+  await db.auth.signOut();
+  $("dashboard-section").hidden = true;
+  $("login-section").hidden = false;
+  $("login-form").reset();
 });
 
 async function loadDashboard() {
-  await Promise.all([
-    loadUsers(),
-    loadSessions(),
-    loadTransactions()
-  ]);
+  await Promise.all([loadUsers(), loadSessions(), loadTransactions()]);
 }
 
 async function loadUsers() {
-  const table = document.getElementById("users-table");
-  table.innerHTML = "<tr><td colspan='5'>Loading...</td></tr>";
-
-  const { data, error } = await supabaseClient
+  const table = $("users-table");
+  const { data, error } = await db
     .from("users")
-    .select("id, username, phone, coins, astrites")
+    .select("id,username,phone,coins,astrites")
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -133,98 +109,86 @@ async function loadUsers() {
     return;
   }
 
-  table.innerHTML = data.map(user => `
+  table.innerHTML = data.map(u => `
     <tr>
-      <td>${escapeHTML(user.username || "Unknown")}</td>
-      <td>${escapeHTML(user.phone || "-")}</td>
-      <td>${Number(user.coins || 0).toLocaleString()}</td>
-      <td>${Number(user.astrites || 0).toLocaleString()}</td>
+      <td>${escapeHTML(u.username || "Unknown")}</td>
+      <td>${escapeHTML(u.phone || "-")}</td>
+      <td>${Number(u.coins || 0).toLocaleString()}</td>
+      <td>${Number(u.astrites || 0).toLocaleString()}</td>
       <td>
-        <button type="button" data-user="${escapeHTML(user.id)}"
-          data-currency="coins">Coins</button>
-        <button type="button" data-user="${escapeHTML(user.id)}"
-          data-currency="astrites">Astrites</button>
+        <button data-id="${escapeHTML(u.id)}" data-currency="coins">Coins</button>
+        <button data-id="${escapeHTML(u.id)}" data-currency="astrites">Astrites</button>
       </td>
     </tr>
   `).join("");
 
-  table.querySelectorAll("button[data-user]").forEach(button => {
-    button.addEventListener("click", () => adjustBalance(
-      button.dataset.user,
-      button.dataset.currency
-    ));
+  table.querySelectorAll("button[data-id]").forEach(button => {
+    button.addEventListener("click", () =>
+      adjustBalance(button.dataset.id, button.dataset.currency)
+    );
   });
 }
 
-async function adjustBalance(userId, currency) {
-  const raw = prompt(`Enter adjustment for ${currency} (use negative number to subtract):`);
-
+async function adjustBalance(id, currency) {
+  const raw = prompt(`Adjustment for ${currency}. Use a negative number to subtract.`);
   if (raw === null) return;
 
   const amount = Number(raw);
-
   if (!Number.isSafeInteger(amount) || amount === 0) {
     alert("Enter a valid non-zero whole number.");
     return;
   }
 
-  if (!confirm(`Apply ${amount} ${currency} to this user?`)) return;
+  if (!confirm(`Apply ${amount} ${currency}?`)) return;
 
-  const { data: user, error: readError } = await supabaseClient
+  const { data: user, error } = await db
     .from("users")
-    .select("coins, astrites")
-    .eq("id", userId)
+    .select("coins,astrites")
+    .eq("id", id)
     .single();
 
-  if (readError) {
-    message(adminMessage, readError.message);
+  if (error) {
+    show($("admin-message"), error.message);
     return;
   }
 
-  const nextBalance = Number(user[currency] || 0) + amount;
-
-  if (!Number.isSafeInteger(nextBalance) || nextBalance < 0) {
-    alert("This adjustment would create an invalid balance.");
+  const next = Number(user[currency] || 0) + amount;
+  if (!Number.isSafeInteger(next) || next < 0) {
+    alert("Invalid balance.");
     return;
   }
 
-  const { error: updateError } = await supabaseClient
+  const { error: updateError } = await db
     .from("users")
-    .update({ [currency]: nextBalance })
-    .eq("id", userId);
+    .update({ [currency]: next })
+    .eq("id", id);
 
   if (updateError) {
-    message(adminMessage, updateError.message);
+    show($("admin-message"), updateError.message);
     return;
   }
 
-  const { error: transactionError } = await supabaseClient
-    .from("transactions")
-    .insert({
-      user_id: userId,
-      amount,
-      currency,
-      reason: "Admin balance adjustment"
-    });
+  const { error: logError } = await db.from("transactions").insert({
+    user_id: id,
+    amount,
+    currency,
+    reason: "Admin balance adjustment"
+  });
 
-  if (transactionError) {
-    message(adminMessage,
-      "Balance updated, but transaction logging failed: " + transactionError.message
-    );
-  } else {
-    message(adminMessage, "Balance updated successfully.");
-  }
+  show($("admin-message"), logError
+    ? "Balance updated, but transaction logging failed: " + logError.message
+    : "Balance updated successfully."
+  );
 
   await loadUsers();
   await loadTransactions();
 }
 
 async function loadSessions() {
-  const table = document.getElementById("sessions-table");
-
-  const { data, error } = await supabaseClient
+  const table = $("sessions-table");
+  const { data, error } = await db
     .from("bot_sessions")
-    .select("id, user_id, bot_name, status, created_at")
+    .select("user_id,bot_name,status,created_at")
     .order("created_at", { ascending: false })
     .limit(20);
 
@@ -233,22 +197,21 @@ async function loadSessions() {
     return;
   }
 
-  table.innerHTML = data.length ? data.map(session => `
+  table.innerHTML = data.length ? data.map(s => `
     <tr>
-      <td>${escapeHTML(session.bot_name)}</td>
-      <td>${escapeHTML(session.user_id)}</td>
-      <td>${escapeHTML(session.status)}</td>
-      <td>${escapeHTML(session.created_at)}</td>
+      <td>${escapeHTML(s.bot_name)}</td>
+      <td>${escapeHTML(s.user_id)}</td>
+      <td>${escapeHTML(s.status)}</td>
+      <td>${escapeHTML(s.created_at)}</td>
     </tr>
   `).join("") : "<tr><td colspan='4'>No sessions found.</td></tr>";
 }
 
 async function loadTransactions() {
-  const table = document.getElementById("transactions-table");
-
-  const { data, error } = await supabaseClient
+  const table = $("transactions-table");
+  const { data, error } = await db
     .from("transactions")
-    .select("user_id, amount, currency, reason, created_at")
+    .select("user_id,amount,currency,reason,created_at")
     .order("created_at", { ascending: false })
     .limit(20);
 
@@ -257,16 +220,15 @@ async function loadTransactions() {
     return;
   }
 
-  table.innerHTML = data.length ? data.map(transaction => `
+  table.innerHTML = data.length ? data.map(t => `
     <tr>
-      <td>${escapeHTML(transaction.user_id)}</td>
-      <td>${Number(transaction.amount || 0).toLocaleString()}</td>
-      <td>${escapeHTML(transaction.currency)}</td>
-      <td>${escapeHTML(transaction.reason)}</td>
-      <td>${escapeHTML(transaction.created_at)}</td>
+      <td>${escapeHTML(t.user_id)}</td>
+      <td>${Number(t.amount || 0).toLocaleString()}</td>
+      <td>${escapeHTML(t.currency)}</td>
+      <td>${escapeHTML(t.reason)}</td>
+      <td>${escapeHTML(t.created_at)}</td>
     </tr>
   `).join("") : "<tr><td colspan='5'>No transactions found.</td></tr>";
 }
 
-initialize();
-
+init();
