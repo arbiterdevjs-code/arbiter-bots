@@ -8,11 +8,13 @@ const dashboardSection = document.getElementById("dashboard-section");
 const loginMessage = document.getElementById("login-message");
 const dashboardContent = document.getElementById("dashboard-content");
 const logoutButton = document.getElementById("logout-button");
-const submitButton = loginForm.querySelector('button[type="submit"]');
+
+// Corrected button selector
+const submitButton = loginForm.querySelector("button");
 
 if (!window.supabase) {
-  loginMessage.textContent = "Error: Supabase library not loaded.";
-  throw new Error("Supabase library missing.");
+  loginMessage.textContent = "Supabase library failed to load.";
+  throw new Error("Supabase library is unavailable.");
 }
 
 const supabase = window.supabase.createClient(
@@ -41,12 +43,12 @@ async function verifyAdmin(user) {
     .maybeSingle();
 
   if (error) {
-    throw new Error("Database verification error: " + error.message);
+    throw new Error("Admin verification failed: " + error.message);
   }
 
   if (!data || data.role !== "admin") {
     await supabase.auth.signOut();
-    throw new Error("Access denied. This account is not an administrator.");
+    throw new Error("Access denied. Admin account required.");
   }
 }
 
@@ -66,15 +68,19 @@ loginForm.addEventListener("submit", async function(event) {
     });
 
     if (error) {
-      throw new Error("Login error: " + error.message);
+      throw new Error("Login failed: " + error.message);
     }
 
+    loginMessage.textContent = "Checking administrator access...";
+
     await verifyAdmin(data.user);
+
     loginMessage.textContent = "";
     showDashboard(data.user);
 
   } catch (error) {
-    loginMessage.textContent = error.message || "An unexpected error occurred.";
+    loginMessage.textContent =
+      error.message || "Unexpected login error.";
   } finally {
     submitButton.disabled = false;
   }
