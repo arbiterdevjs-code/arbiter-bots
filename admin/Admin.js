@@ -269,4 +269,4 @@ async function loadTransactions() {
 }
 
 initialize();
-                                        
+
